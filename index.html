@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lie Detector Quiz – Find Out If You're Honest!</title>
+  <meta name="description" content="An interactive lie detection quiz that analyzes your answer speed, hesitations, and answer changes to calculate your honesty score, suspicion level, and confidence." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       SCREEN 1 — INTRO / START SCREEN
+  ═══════════════════════════════════════════════ -->
+  <div id="screen-intro" class="screen active">
+    <div class="intro-bg-glow"></div>
+
+    <div class="intro-card">
+      <!-- Animated polygraph lines -->
+      <div class="polygraph-anim" aria-hidden="true">
+        <svg viewBox="0 0 400 80" xmlns="http://www.w3.org/2000/svg">
+          <polyline class="poly-line" points="0,40 40,40 50,10 60,70 70,40 120,40 135,15 150,65 165,40 220,40 235,20 250,60 265,40 310,40 320,5 330,75 340,40 400,40" />
+        </svg>
+      </div>
+
+      <div class="badge">🔬 AI-Powered Analysis</div>
+      <h1 class="intro-title">Lie Detector<br /><span class="gradient-text">Truth Serum Quiz</span></h1>
+      <p class="intro-subtitle">
+        Our <em>hyper-advanced</em> behavioral algorithm tracks your <strong>hesitation</strong>,
+        <strong>answer changes</strong>, and <strong>response speed</strong> to expose the
+        truth — whether you like it or not. 😅
+      </p>
+
+      <ul class="feature-list">
+        <li><span class="feature-icon">⚡</span> 10 carefully crafted questions</li>
+        <li><span class="feature-icon">🧠</span> Real-time behavioral tracking</li>
+        <li><span class="feature-icon">📊</span> Honesty, suspicion &amp; confidence scores</li>
+        <li><span class="feature-icon">🎭</span> Funny personalized verdict</li>
+      </ul>
+
+      <button id="btn-start" class="btn-primary" onclick="startQuiz()">
+        <span>Start the Test</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+
+      <p class="disclaimer">⚠️ For entertainment purposes only — but don't lie anyway!</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SCREEN 2 — QUIZ SCREEN
+  ═══════════════════════════════════════════════ -->
+  <div id="screen-quiz" class="screen">
+
+    <!-- Top HUD -->
+    <div class="quiz-hud">
+      <div class="hud-left">
+        <div class="hud-label">Question</div>
+        <div class="hud-value"><span id="q-current">1</span> / <span id="q-total">10</span></div>
+      </div>
+      <div class="hud-center">
+        <div class="detector-orb" id="detector-orb">
+          <div class="orb-inner"></div>
+          <div class="orb-pulse"></div>
+          <div class="orb-pulse delay1"></div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-label">Time</div>
+        <div class="hud-value" id="timer-display">0s</div>
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Live suspicion ticker -->
+    <div class="live-ticker" id="live-ticker">
+      <span class="ticker-dot"></span>
+      <span id="ticker-msg">Analyzing… Stay calm.</span>
+    </div>
+
+    <!-- Question card -->
+    <div class="question-card" id="question-card">
+      <div class="question-category" id="q-category">Logic Check</div>
+      <h2 class="question-text" id="question-text">Loading…</h2>
+
+      <!-- Answer options injected by JS -->
+      <div class="options-grid" id="options-grid"></div>
+
+      <!-- Hesitation warning -->
+      <div class="hesitation-bar" id="hesitation-bar">
+        <div class="hesitation-label">⏳ Hesitation Detected:</div>
+        <div class="hesitation-track"><div class="hesitation-fill" id="hesitation-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="quiz-nav">
+      <button class="btn-ghost" id="btn-prev" onclick="prevQuestion()" disabled>← Previous</button>
+      <div class="change-count">
+        <span class="change-icon">🔄</span>
+        <span id="change-display">0 changes</span>
+      </div>
+      <button class="btn-secondary" id="btn-next" onclick="nextQuestion()" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SCREEN 3 — RESULTS / DASHBOARD
+  ═══════════════════════════════════════════════ -->
+  <div id="screen-results" class="screen">
+    <div class="results-header">
+      <div class="verdict-badge" id="verdict-badge">🔍</div>
+      <h1 class="results-title" id="results-title">Analysis Complete</h1>
+      <p class="results-subtitle" id="results-subtitle">Here's what the machine thinks about you…</p>
+    </div>
+
+    <!-- Score Cards -->
+    <div class="score-grid">
+
+      <div class="score-card" id="card-honesty">
+        <div class="score-card-icon">🎯</div>
+        <div class="score-card-label">Honesty Score</div>
+        <div class="score-card-value" id="honesty-value">0%</div>
+        <div class="score-bar-track">
+          <div class="score-bar-fill honesty-bar" id="honesty-bar"></div>
+        </div>
+        <div class="score-card-note" id="honesty-note">Calculating…</div>
+      </div>
+
+      <div class="score-card" id="card-suspicion">
+        <div class="score-card-icon">🕵️</div>
+        <div class="score-card-label">Suspicion Level</div>
+        <div class="score-card-value" id="suspicion-value">0%</div>
+        <div class="score-bar-track">
+          <div class="score-bar-fill suspicion-bar" id="suspicion-bar"></div>
+        </div>
+        <div class="score-card-note" id="suspicion-note">Calculating…</div>
+      </div>
+
+      <div class="score-card" id="card-confidence">
+        <div class="score-card-icon">💪</div>
+        <div class="score-card-label">Confidence %</div>
+        <div class="score-card-value" id="confidence-value">0%</div>
+        <div class="score-bar-track">
+          <div class="score-bar-fill confidence-bar" id="confidence-bar"></div>
+        </div>
+        <div class="score-card-note" id="confidence-note">Calculating…</div>
+      </div>
+
+    </div>
+
+    <!-- Behavioral breakdown -->
+    <div class="breakdown-panel">
+      <h3 class="breakdown-title">📋 Behavioral Breakdown</h3>
+      <div class="breakdown-grid">
+        <div class="breakdown-item">
+          <span class="bi-icon">⏱️</span>
+          <span class="bi-label">Avg. Answer Time</span>
+          <span class="bi-value" id="stat-avg-time">–</span>
+        </div>
+        <div class="breakdown-item">
+          <span class="bi-icon">🔄</span>
+          <span class="bi-label">Total Answer Changes</span>
+          <span class="bi-value" id="stat-changes">–</span>
+        </div>
+        <div class="breakdown-item">
+          <span class="bi-icon">😰</span>
+          <span class="bi-label">High Hesitation Questions</span>
+          <span class="bi-value" id="stat-hesitation">–</span>
+        </div>
+        <div class="breakdown-item">
+          <span class="bi-icon">⚡</span>
+          <span class="bi-label">Fastest Answer</span>
+          <span class="bi-value" id="stat-fastest">–</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Funny Verdict Card -->
+    <div class="verdict-card" id="verdict-card">
+      <div class="verdict-emoji" id="verdict-emoji">🤔</div>
+      <div class="verdict-title" id="verdict-title">Loading Verdict…</div>
+      <div class="verdict-desc" id="verdict-desc">The machine is still thinking…</div>
+    </div>
+
+    <!-- Quote -->
+    <div class="motivational-quote" id="motivational-quote">
+      "Honesty is the best policy" – Someone who probably lied once.
+    </div>
+
+    <!-- Restart button -->
+    <button class="btn-primary restart-btn" onclick="restartQuiz()">
+      <span>🔁 Take the Test Again</span>
+    </button>
+  </div>
+
+  <script src="quiz.js"></script>
+</body>
+</html>
